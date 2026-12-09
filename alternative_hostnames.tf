@@ -39,3 +39,13 @@ module "alternative_hostnames" {
   public_nlb_dns_name = module.public_nlb_basic.public_nlb_dns_name
   public_nlb_zone_id  = module.public_nlb_basic.nlb_zone_id
 }
+
+
+resource "aws_route53_record" "openbrainplatform_com_anthropic_verification" {
+  count   = var.is_production ? 1 : 0
+  zone_id = module.alternative_hostnames.domain[var.alt_domain_openbrainplatform_com_name].domain_zone_id
+  name    = var.alt_domain_openbrainplatform_com_name
+  type    = "TXT"
+  ttl     = 300
+  records = ["anthropic-directory-verification=d07728d6225c9c8bb7879ba53fc9408a"]
+}
