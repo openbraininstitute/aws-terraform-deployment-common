@@ -253,6 +253,18 @@ resource "aws_wafv2_web_acl" "basic_protection" {
 
           name = "GenericRFI_QUERYARGUMENTS"
         }
+        rule_action_override {
+          # Identity provider callbacks to Keycloak (e.g. Microsoft) carry a long
+          # authorization code and can exceed the 2048 byte query string limit.
+          # Downgrade to count here so it only labels; the
+          # "block-large-query-strings" rule below re-blocks the label everywhere
+          # except the Keycloak broker callback path.
+          action_to_use {
+            count {}
+          }
+
+          name = "SizeRestrictions_QUERYSTRING"
+        }
       }
     }
 
@@ -315,6 +327,57 @@ resource "aws_wafv2_web_acl" "basic_protection" {
 
     rule_label {
       name = "obi-block-generic-rfi-queryargs"
+    }
+  }
+
+  rule {
+    # Re-block SizeRestrictions_QueryString (downgraded to count above)
+    # everywhere EXCEPT the Keycloak identity provider callback, whose query
+    # string carries the identity provider's authorization code (about 2600
+    # bytes for some Microsoft accounts).
+    name     = "block-large-query-strings"
+    priority = 12
+
+    action {
+      block {
+        custom_response {
+          response_code = 495
+        }
+      }
+    }
+
+    statement {
+      and_statement {
+        statement {
+          label_match_statement {
+            scope = "LABEL"
+            key   = "awswaf:managed:aws:core-rule-set:SizeRestrictions_QueryString"
+          }
+        }
+        statement {
+          not_statement {
+            statement {
+              regex_match_statement {
+                field_to_match {
+                  uri_path {}
+                }
+                # any realm's identity provider callback endpoint
+                regex_string = "^/auth/realms/[^/]+/broker/[^/]+/endpoint$"
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "block-large-query-strings"
+      sampled_requests_enabled   = true
     }
   }
 
