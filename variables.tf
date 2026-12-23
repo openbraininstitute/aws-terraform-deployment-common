@@ -185,6 +185,12 @@ variable "azure_main_spoke_virtualnet_cidr" {
   sensitive   = false
 }
 
+variable "azure_launch_system_enabled" {
+  description = "Whether the Azure launch-system and Batch (torn down in INFRA #646) are in use. Gates the private NLB ingress from the Azure batch and launch spoke networks."
+  type        = bool
+  default     = true
+}
+
 variable "azure_batch_spoke_virtualnet_cidr" {
   description = "The CIDR for the batch spoke virtual network in Azure, see README.md in azure-terraform-network repo for ranges"
   type        = string
