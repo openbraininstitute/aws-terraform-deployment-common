@@ -292,6 +292,7 @@ module "private_nlb" {
   azure_main_spoke_virtualnet_cidr   = var.azure_main_spoke_virtualnet_cidr
   azure_batch_spoke_virtualnet_cidr  = var.azure_batch_spoke_virtualnet_cidr
   azure_launch_spoke_virtualnet_cidr = var.azure_launch_spoke_virtualnet_cidr
+  azure_launch_system_enabled        = var.azure_launch_system_enabled
 }
 
 module "logs_glue_tables" {
