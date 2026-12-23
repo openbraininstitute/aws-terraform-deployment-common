@@ -84,6 +84,8 @@ resource "aws_vpc_security_group_ingress_rule" "nlb_allow_https_azure" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "nlb_allow_https_azure_batch" {
+  count = var.azure_launch_system_enabled ? 1 : 0
+
   security_group_id = aws_security_group.nlb.id
   description       = "Allow HTTPS via VPN from azure batch"
   from_port         = 443
@@ -97,6 +99,8 @@ resource "aws_vpc_security_group_ingress_rule" "nlb_allow_https_azure_batch" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "nlb_allow_https_azure_launch" {
+  count = var.azure_launch_system_enabled ? 1 : 0
+
   security_group_id = aws_security_group.nlb.id
   description       = "Allow HTTPS via VPN from azure launch"
   from_port         = 443
